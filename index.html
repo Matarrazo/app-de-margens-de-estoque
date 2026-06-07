@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Estoque Importação — Japão & China</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f8f7f4;
+    --surface: #ffffff;
+    --surface2: #f1f0ec;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --text3: #9e9d99;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --accent: #1a1a18;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a18;
+      --surface: #252523;
+      --surface2: #2e2e2b;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.18);
+      --text: #f0ede8;
+      --text2: #a8a7a2;
+      --text3: #6e6d69;
+      --accent: #f0ede8;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-brand {
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .header-flags { font-size: 18px; }
+
+  /* LAYOUT */
+  .container { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 2px;
+    background: var(--surface2);
+    border-radius: var(--radius-lg);
+    padding: 4px;
+    margin-bottom: 1.5rem;
+  }
+  .tab {
+    flex: 1;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--text2);
+    border-radius: var(--radius-md);
+    transition: background 0.15s, color 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CARDS DE RESUMO */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem;
+  }
+  .stat-label { font-size: 11px; color: var(--text2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat-value { font-size: 26px; font-weight: 600; line-height: 1; }
+  .stat-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+  /* TABELA */
+  .card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+  .card-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-title { font-size: 13px; font-weight: 600; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: var(--surface2);
+    font-weight: 500;
+    font-size: 11px;
+    color: var(--text2);
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 0.5px solid var(--border);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  td { padding: 11px 14px; border-bottom: 0.5px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+
+  /* BADGES */
+  .badge { display: inline-block; font-size: 11px; padding: 3px 9px; border-radius: 99px; font-weight: 600; }
+  .badge-ok { background: #EAF3DE; color: #3B6D11; }
+  .badge-low { background: #FAEEDA; color: #854F0B; }
+  .badge-critical { background: #FCEBEB; color: #A32D2D; }
+
+  /* PROGRESS */
+  .progress-bar { height: 5px; border-radius: 3px; background: var(--surface2); overflow: hidden; margin-top: 5px; width: 70px; }
+  .progress-fill { height: 100%; border-radius: 3px; }
+
+  /* FORMULÁRIO */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 12px; color: var(--text2); font-weight: 500; }
+  input, select, textarea {
+    font-size: 13px;
+    padding: 8px 12px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text);
+    width: 100%;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  input[readonly] { background: var(--surface2); color: var(--text2); cursor: default; }
+
+  /* BOTÕES */
+  .btn {
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: var(--radius-md);
+    border: 0.5px solid var(--border2);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s;
+  }
+  .btn:hover { background: var(--surface2); }
+  .btn-primary { background: var(--accent); color: var(--bg); border-color: transparent; }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-danger { color: #A32D2D; border-color: transparent; background: transparent; }
+  .btn-danger:hover { background: #FCEBEB; }
+  .icon-btn {
+    background: none; border: none; cursor: pointer;
+    padding: 5px; color: var(--text2); font-size: 16px;
+    border-radius: var(--radius-md); transition: background 0.15s, color 0.15s;
+  }
+  .icon-btn:hover { background: var(--surface2); color: var(--text); }
+  .icon-btn.danger:hover { background: #FCEBEB; color: #A32D2D; }
+
+  .form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.25rem; padding-top: 1rem; border-top: 0.5px solid var(--border); }
+
+  /* CONVERSOR */
+  .rate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.25rem; }
+  .rate-box { background: var(--surface2); border-radius: var(--radius-lg); padding: 1rem; }
+  .rate-title { font-size: 11px; color: var(--text2); margin-bottom: 6px; font-weight: 500; }
+  .rate-input { font-size: 22px; font-weight: 600; border: none; background: transparent; color: var(--text); width: 100%; padding: 0; }
+  .rate-input:focus { outline: none; }
+
+  .conv-block { background: var(--surface2); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 10px; }
+  .conv-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .conv-row:last-child { margin-bottom: 0; }
+  .conv-label { font-size: 12px; color: var(--text2); width: 100px; flex-shrink: 0; }
+  .conv-result { font-size: 22px; font-weight: 600; }
+
+  /* MARGEM */
+  .margem-result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 1.25rem; }
+  .margem-box { background: var(--surface2); border-radius: var(--radius-md); padding: 14px; text-align: center; }
+  .margem-box-label { font-size: 11px; color: var(--text2); margin-bottom: 6px; }
+  .margem-box-val { font-size: 20px; font-weight: 600; }
+
+  /* UTILS */
+  .search-input { width: 220px; }
+  .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text3); }
+  .empty-icon { font-size: 32px; margin-bottom: 8px; }
+  .text-sm { font-size: 12px; color: var(--text2); }
+  .actions { display: flex; gap: 2px; }
+  .note { font-size: 12px; color: var(--text3); margin-top: 6px; }
+
+  /* ALERT */
+  .alert { border-radius: var(--radius-md); padding: 10px 14px; font-size: 13px; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+  .alert-warning { background: #FAEEDA; color: #854F0B; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .form-group.full { grid-column: 1; }
+    .margem-result-grid { grid-template-columns: 1fr 1fr; }
+    .tab span.tab-text { display: none; }
+    .rate-grid { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-brand">
+    <i class="ti ti-package" style="font-size:20px"></i>
+    Estoque Importação
+    <span class="header-flags">🇯🇵🇨🇳</span>
+  </div>
+  <span class="text-sm" id="header-date"></span>
+</header>
+
+<div class="container">
+
+  <!-- ABAS -->
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('estoque', this)">
+      <i class="ti ti-layout-list"></i><span class="tab-text">Estoque</span>
+    </button>
+    <button class="tab" onclick="showTab('novo', this)">
+      <i class="ti ti-plus"></i><span class="tab-text">Novo item</span>
+    </button>
+    <button class="tab" onclick="showTab('conversor', this)">
+      <i class="ti ti-currency-yen"></i><span class="tab-text">Conversor</span>
+    </button>
+    <button class="tab" onclick="showTab('margem', this)">
+      <i class="ti ti-chart-bar"></i><span class="tab-text">Margem</span>
+    </button>
+  </div>
+
+  <!-- ========== ABA: ESTOQUE ========== -->
+  <div id="tab-estoque" class="section active">
+    <div class="summary-grid" id="summary-cards"></div>
+
+    <div id="alerta-criticos"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Itens cadastrados</span>
+        <input class="search-input" type="search" placeholder="Buscar..." oninput="renderTable(this.value)" />
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:28%">Item</th>
+            <th style="width:11%">País</th>
+            <th style="width:9%">Qtd</th>
+            <th style="width:14%">Mínimo</th>
+            <th style="width:16%">Custo (BRL)</th>
+            <th style="width:14%">Status</th>
+            <th style="width:8%"></th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ========== ABA: NOVO ITEM ========== -->
+  <div id="tab-novo" class="section">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title" id="form-title">Cadastrar novo item</span>
+      </div>
+      <div style="padding: 1.25rem;">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Nome do item *</label>
+            <input id="f-nome" type="text" placeholder="Ex: Cabo USB-C 1m" />
+          </div>
+          <div class="form-group">
+            <label>Categoria</label>
+            <input id="f-categoria" type="text" placeholder="Ex: Eletrônicos" />
+          </div>
+          <div class="form-group">
+            <label>País de origem *</label>
+            <select id="f-pais">
+              <option value="JP">🇯🇵 Japão</option>
+              <option value="CN">🇨🇳 China</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Quantidade atual</label>
+            <input id="f-qtd" type="number" min="0" value="0" />
+          </div>
+          <div class="form-group">
+            <label>Estoque mínimo (segurança)</label>
+            <input id="f-min" type="number" min="0" value="10" />
+          </div>
+          <div class="form-group">
+            <label>Custo em Ienes (¥ JPY)</label>
+            <input id="f-custo-jpy" type="number" min="0" value="0" oninput="calcCustoBRL()" />
+          </div>
+          <div class="form-group">
+            <label>Custo em BRL (convertido)</label>
+            <input id="f-custo-brl" type="number" readonly />
+          </div>
+          <div class="form-group">
+            <label>Preço de venda (BRL)</label>
+            <input id="f-venda" type="number" min="0" value="0" />
+          </div>
+          <div class="form-group">
+            <label>Lead time (dias p/ reposição)</label>
+            <input id="f-lead" type="number" min="0" value="30" />
+          </div>
+          <div class="form-group">
+            <label>Fornecedor</label>
+            <input id="f-fornecedor" type="text" placeholder="Nome do fornecedor" />
+          </div>
+          <div class="form-group">
+            <label>Frete + impostos por unidade (BRL)</label>
+            <input id="f-extras" type="number" min="0" value="0" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn" onclick="cancelEdit()">Cancelar</button>
+          <button class="btn btn-primary" onclick="salvarItem()">
+            <i class="ti ti-device-floppy"></i> Salvar item
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ABA: CONVERSOR ========== -->
+  <div id="tab-conversor" class="section">
+    <div class="card" style="padding: 1.25rem; margin-bottom: 1rem;">
+      <div class="card-title" style="margin-bottom: 1rem;">Taxas de câmbio (editáveis)</div>
+      <div class="rate-grid">
+        <div class="rate-box">
+          <div class="rate-title">🇧🇷 1 BRL = ¥ Ienes (JPY)</div>
+          <input class="rate-input" type="number" id="taxa-jpy" value="21.5" step="0.1" oninput="atualizarTudo()" />
+        </div>
+        <div class="rate-box">
+          <div class="rate-title">🇧🇷 1 BRL = ¥ Yuan (CNY)</div>
+          <input class="rate-input" type="number" id="taxa-cny" value="1.27" step="0.01" oninput="atualizarTudo()" />
+        </div>
+      </div>
+      <div class="note"><i class="ti ti-info-circle" style="vertical-align:-2px"></i> Atualize manualmente conforme o câmbio do dia. Afeta todos os cálculos do app.</div>
+    </div>
+
+    <div class="card" style="padding: 1.25rem; margin-bottom: 1rem;">
+      <div class="card-title" style="margin-bottom: 1rem;">BRL → Ienes / Yuan</div>
+      <div class="conv-row">
+        <span class="conv-label">Valor em R$</span>
+        <input type="number" id="conv-brl" value="1000" style="width:160px;" oninput="atualizarConversor()" />
+      </div>
+      <div class="conv-block">
+        <div class="conv-row">
+          <span class="conv-label">🇯🇵 Em Ienes</span>
+          <span class="conv-result" id="conv-jpy-out">¥ 21.500</span>
+        </div>
+        <div class="conv-row">
+          <span class="conv-label">🇨🇳 Em Yuan</span>
+          <span class="conv-result" id="conv-cny-out">¥ 1.270</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="padding: 1.25rem;">
+      <div class="card-title" style="margin-bottom: 1rem;">Ienes → BRL</div>
+      <div class="conv-row">
+        <span class="conv-label">Valor em ¥</span>
+        <input type="number" id="conv-jpy-in" value="10000" style="width:160px;" oninput="atualizarConversorInv()" />
+      </div>
+      <div class="conv-block">
+        <div class="conv-row">
+          <span class="conv-label">🇧🇷 Em BRL</span>
+          <span class="conv-result" id="conv-brl-out">R$ 465,12</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ABA: MARGEM ========== -->
+  <div id="tab-margem" class="section">
+    <div class="card" style="padding: 1.25rem; margin-bottom: 1.5rem;">
+      <div class="card-title" style="margin-bottom: 1rem;">Calculadora de margem</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Custo em Ienes (¥)</label>
+          <input type="number" id="m-custo-jpy" value="5000" oninput="calcMargem()" />
+        </div>
+        <div class="form-group">
+          <label>Custo em BRL (convertido)</label>
+          <input type="number" id="m-custo-brl" readonly />
+        </div>
+        <div class="form-group">
+          <label>Frete + impostos (BRL)</label>
+          <input type="number" id="m-extras" value="50" oninput="calcMargem()" />
+        </div>
+        <div class="form-group">
+          <label>Preço de venda (BRL)</label>
+          <input type="number" id="m-venda" value="500" oninput="calcMargem()" />
+        </div>
+      </div>
+      <div class="margem-result-grid" id="margem-resultado"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Margem por item cadastrado</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:32%">Item</th>
+            <th style="width:13%">País</th>
+            <th style="width:18%">Custo BRL</th>
+            <th style="width:18%">Venda BRL</th>
+            <th style="width:19%">Margem</th>
+          </tr>
+        </thead>
+        <tbody id="margem-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+  // ============ ESTADO ============
+  var items = JSON.parse(localStorage.getItem('estoque_v2') || '[]');
+  var editIndex = -1;
+
+  function getTaxaJPY() { return parseFloat(document.getElementById('taxa-jpy').value) || 21.5; }
+  function getTaxaCNY() { return parseFloat(document.getElementById('taxa-cny').value) || 1.27; }
+
+  function save() { localStorage.setItem('estoque_v2', JSON.stringify(items)); }
+
+  // ============ TABS ============
+  function showTab(name, el) {
+    document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('active'); });
+    document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+    document.getElementById('tab-' + name).classList.add('active');
+    if (el) el.classList.add('active');
+    if (name === 'estoque') { renderTable(''); renderSummary(); }
+    if (name === 'margem') { calcMargem(); renderMargemTable(); }
+    if (name === 'conversor') { atualizarConversor(); }
+  }
+
+  function showTabDirect(name) {
+    var tabs = document.querySelectorAll('.tab');
+    var names = ['estoque', 'novo', 'conversor', 'margem'];
+    showTab(name, tabs[names.indexOf(name)]);
+  }
+
+  // ============ RESUMO ============
+  function renderSummary() {
+    var total = items.length;
+    var criticos = items.filter(function(i) { return i.qtd < i.min; }).length;
+    var baixos = items.filter(function(i) { return i.qtd >= i.min && i.qtd <= i.min * 1.3; }).length;
+    var jp = items.filter(function(i) { return i.pais === 'JP'; }).length;
+    var cn = items.filter(function(i) { return i.pais === 'CN'; }).length;
+
+    document.getElementById('summary-cards').innerHTML =
+      card('Total', total, 'itens cadastrados', '') +
+      card('Críticos', criticos, 'abaixo do mínimo', criticos > 0 ? '#A32D2D' : '') +
+      card('Atenção', baixos, 'perto do mínimo', baixos > 0 ? '#854F0B' : '') +
+      card('🇯🇵 Japão', jp, 'itens', '') +
+      card('🇨🇳 China', cn, 'itens', '');
+
+    var alerta = document.getElementById('alerta-criticos');
+    if (criticos > 0) {
+      alerta.innerHTML = '<div class="alert alert-warning"><i class="ti ti-alert-triangle"></i> <strong>' + criticos + ' item(s) abaixo do estoque mínimo.</strong> Verifique e reponha em breve.</div>';
+    } else {
+      alerta.innerHTML = '';
+    }
+  }
+
+  function card(label, val, sub, color) {
+    return '<div class="stat-card"><div class="stat-label">' + label + '</div><div class="stat-value"' + (color ? ' style="color:' + color + '"' : '') + '>' + val + '</div><div class="stat-sub">' + sub + '</div></div>';
+  }
+
+  // ============ TABELA ============
+  function statusBadge(item) {
+    if (item.qtd < item.min) return '<span class="badge badge-critical">⚠ Crítico</span>';
+    if (item.qtd <= item.min * 1.3) return '<span class="badge badge-low">↓ Baixo</span>';
+    return '<span class="badge badge-ok">✓ OK</span>';
+  }
+
+  function barColor(qtd, min) {
+    if (qtd < min) return '#E24B4A';
+    if (qtd <= min * 1.3) return '#EF9F27';
+    return '#639922';
+  }
+
+  function pct(qtd, min) {
+    if (!min) return 100;
+    return Math.min(100, Math.round(qtd / min * 100));
+  }
+
+  function renderTable(q) {
+    var tbody = document.getElementById('table-body');
+    var filtered = items.filter(function(i) {
+      if (!q) return true;
+      var s = q.toLowerCase();
+      return i.nome.toLowerCase().includes(s) || (i.categoria || '').toLowerCase().includes(s) || (i.fornecedor || '').toLowerCase().includes(s);
+    });
+
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📦</div><div>Nenhum item encontrado.</div><div class="text-sm" style="margin-top:4px">Cadastre na aba "Novo item".</div></div></td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(function(item) {
+      var realIdx = items.indexOf(item);
+      var p = pct(item.qtd, item.min);
+      return '<tr>' +
+        '<td><div style="font-weight:600">' + item.nome + '</div>' +
+        '<div class="text-sm">' + (item.categoria || '—') + (item.fornecedor ? ' · ' + item.fornecedor : '') + '</div></td>' +
+        '<td>' + (item.pais === 'JP' ? '🇯🇵' : '🇨🇳') + '</td>' +
+        '<td style="font-weight:600">' + item.qtd + '</td>' +
+        '<td>' + item.min + '<div class="progress-bar"><div class="progress-fill" style="width:' + p + '%;background:' + barColor(item.qtd, item.min) + '"></div></div></td>' +
+        '<td>R$ ' + (item.custoBRL || 0).toFixed(2) + '<div class="text-sm">¥ ' + (item.custoJPY || 0).toLocaleString('pt-BR') + '</div></td>' +
+        '<td>' + statusBadge(item) + '</td>' +
+        '<td><div class="actions">' +
+        '<button class="icon-btn" onclick="editarItem(' + realIdx + ')" title="Editar"><i class="ti ti-edit"></i></button>' +
+        '<button class="icon-btn danger" onclick="removerItem(' + realIdx + ')" title="Remover"><i class="ti ti-trash"></i></button>' +
+        '</div></td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  // ============ FORMULÁRIO ============
+  function calcCustoBRL() {
+    var jpy = parseFloat(document.getElementById('f-custo-jpy').value) || 0;
+    document.getElementById('f-custo-brl').value = (jpy / getTaxaJPY()).toFixed(2);
+  }
+
+  function salvarItem() {
+    var nome = document.getElementById('f-nome').value.trim();
+    if (!nome) { alert('Informe o nome do item.'); return; }
+
+    var jpy = parseFloat(document.getElementById('f-custo-jpy').value) || 0;
+    var item = {
+      nome: nome,
+      categoria: document.getElementById('f-categoria').value.trim(),
+      pais: document.getElementById('f-pais').value,
+      qtd: parseInt(document.getElementById('f-qtd').value) || 0,
+      min: parseInt(document.getElementById('f-min').value) || 0,
+      custoJPY: jpy,
+      custoBRL: jpy / getTaxaJPY(),
+      venda: parseFloat(document.getElementById('f-venda').value) || 0,
+      lead: parseInt(document.getElementById('f-lead').value) || 0,
+      fornecedor: document.getElementById('f-fornecedor').value.trim(),
+      extras: parseFloat(document.getElementById('f-extras').value) || 0
+    };
+
+    if (editIndex >= 0) { items[editIndex] = item; editIndex = -1; }
+    else { items.push(item); }
+
+    save();
+    limparForm();
+    showTabDirect('estoque');
+  }
+
+  function limparForm() {
+    document.getElementById('f-nome').value = '';
+    document.getElementById('f-categoria').value = '';
+    document.getElementById('f-fornecedor').value = '';
+    document.getElementById('f-qtd').value = 0;
+    document.getElementById('f-min').value = 10;
+    document.getElementById('f-custo-jpy').value = 0;
+    document.getElementById('f-custo-brl').value = 0;
+    document.getElementById('f-venda').value = 0;
+    document.getElementById('f-lead').value = 30;
+    document.getElementById('f-extras').value = 0;
+    document.getElementById('form-title').textContent = 'Cadastrar novo item';
+    editIndex = -1;
+  }
+
+  function cancelEdit() { limparForm(); showTabDirect('estoque'); }
+
+  function editarItem(idx) {
+    var item = items[idx];
+    editIndex = idx;
+    document.getElementById('f-nome').value = item.nome;
+    document.getElementById('f-categoria').value = item.categoria || '';
+    document.getElementById('f-pais').value = item.pais;
+    document.getElementById('f-qtd').value = item.qtd;
+    document.getElementById('f-min').value = item.min;
+    document.getElementById('f-custo-jpy').value = item.custoJPY || 0;
+    document.getElementById('f-custo-brl').value = (item.custoBRL || 0).toFixed(2);
+    document.getElementById('f-venda').value = item.venda || 0;
+    document.getElementById('f-lead').value = item.lead || 0;
+    document.getElementById('f-fornecedor').value = item.fornecedor || '';
+    document.getElementById('f-extras').value = item.extras || 0;
+    document.getElementById('form-title').textContent = 'Editar: ' + item.nome;
+    showTabDirect('novo');
+  }
+
+  function removerItem(idx) {
+    if (confirm('Remover "' + items[idx].nome + '" do estoque?')) {
+      items.splice(idx, 1);
+      save();
+      renderTable('');
+      renderSummary();
+    }
+  }
+
+  // ============ CONVERSOR ============
+  function atualizarConversor() {
+    var brl = parseFloat(document.getElementById('conv-brl').value) || 0;
+    document.getElementById('conv-jpy-out').textContent = '¥ ' + Math.round(brl * getTaxaJPY()).toLocaleString('pt-BR');
+    document.getElementById('conv-cny-out').textContent = '¥ ' + (brl * getTaxaCNY()).toFixed(2);
+    atualizarConversorInv();
+  }
+
+  function atualizarConversorInv() {
+    var jpy = parseFloat(document.getElementById('conv-jpy-in').value) || 0;
+    document.getElementById('conv-brl-out').textContent = 'R$ ' + (jpy / getTaxaJPY()).toFixed(2);
+  }
+
+  function atualizarTudo() {
+    atualizarConversor();
+    calcCustoBRL();
+    calcMargem();
+  }
+
+  // ============ MARGEM ============
+  function calcMargem() {
+    var jpy = parseFloat(document.getElementById('m-custo-jpy').value) || 0;
+    var custoBRL = jpy / getTaxaJPY();
+    document.getElementById('m-custo-brl').value = custoBRL.toFixed(2);
+    var extras = parseFloat(document.getElementById('m-extras').value) || 0;
+    var venda = parseFloat(document.getElementById('m-venda').value) || 0;
+    var custoTotal = custoBRL + extras;
+    var lucro = venda - custoTotal;
+    var margem = venda ? (lucro / venda * 100) : 0;
+    var markup = custoTotal ? (lucro / custoTotal * 100) : 0;
+    var col = lucro >= 0 ? '#3B6D11' : '#A32D2D';
+
+    document.getElementById('margem-resultado').innerHTML =
+      mbox('Custo total', 'R$ ' + custoTotal.toFixed(2), '') +
+      mbox('Lucro bruto', 'R$ ' + lucro.toFixed(2), col) +
+      mbox('Margem (%)', margem.toFixed(1) + '%', col) +
+      mbox('Markup (%)', markup.toFixed(1) + '%', '') +
+      mbox('Equilíbrio (BEP)', 'R$ ' + custoTotal.toFixed(2), '') +
+      mbox('Ienes pagos', '¥ ' + Math.round(jpy).toLocaleString('pt-BR'), '');
+  }
+
+  function mbox(label, val, color) {
+    return '<div class="margem-box"><div class="margem-box-label">' + label + '</div><div class="margem-box-val"' + (color ? ' style="color:' + color + '"' : '') + '>' + val + '</div></div>';
+  }
+
+  function renderMargemTable() {
+    var tbody = document.getElementById('margem-table');
+    if (!items.length) {
+      tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state">Nenhum item cadastrado ainda.</div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = items.map(function(item) {
+      var custo = (item.custoBRL || 0) + (item.extras || 0);
+      var venda = item.venda || 0;
+      var lucro = venda - custo;
+      var margem = venda ? (lucro / venda * 100) : 0;
+      var col = lucro >= 0 ? '#3B6D11' : '#A32D2D';
+      return '<tr>' +
+        '<td style="font-weight:500">' + item.nome + '</td>' +
+        '<td>' + (item.pais === 'JP' ? '🇯🇵' : '🇨🇳') + '</td>' +
+        '<td>R$ ' + custo.toFixed(2) + '</td>' +
+        '<td>R$ ' + venda.toFixed(2) + '</td>' +
+        '<td style="color:' + col + ';font-weight:600">' + margem.toFixed(1) + '%</td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  // ============ INIT ============
+  document.getElementById('header-date').textContent = new Date().toLocaleDateString('pt-BR', { weekday:'short', day:'2-digit', month:'short', year:'numeric' });
+
+  if (!items.length) {
+    items = [
+      { nome:'Cabo USB-C 1m', categoria:'Acessórios', pais:'CN', qtd:45, min:30, custoJPY:0, custoBRL:8.50, venda:29.90, lead:20, fornecedor:'TechShop CN', extras:2 },
+      { nome:'Fone Bluetooth', categoria:'Áudio', pais:'CN', qtd:12, min:15, custoJPY:0, custoBRL:65.00, venda:189.00, lead:25, fornecedor:'SoundCo', extras:8 },
+      { nome:'Relógio Casio G-Shock', categoria:'Relógios', pais:'JP', qtd:5, min:8, custoJPY:8500, custoBRL:395.35, venda:899.00, lead:45, fornecedor:'Casio JP', extras:60 },
+      { nome:'Action Figure One Piece', categoria:'Colecionáveis', pais:'JP', qtd:22, min:10, custoJPY:3200, custoBRL:148.84, venda:420.00, lead:40, fornecedor:'Bandai JP', extras:25 },
+      { nome:'Carregador 65W GaN', categoria:'Eletrônicos', pais:'CN', qtd:8, min:10, custoJPY:0, custoBRL:45.00, venda:139.00, lead:22, fornecedor:'GaNTech CN', extras:10 }
+    ];
+    save();
+  }
+
+  renderTable('');
+  renderSummary();
+  atualizarConversor();
+  calcMargem();
+</script>
+</body>
+</html>
